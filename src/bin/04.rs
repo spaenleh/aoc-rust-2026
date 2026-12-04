@@ -1,24 +1,23 @@
 advent_of_code::solution!(4);
 
-use std::collections::HashSet;
+fn lines_up(sec: &[u8], count: usize) -> bool {
+    let mut first = vec![b'?'; count];
 
-fn lines_up(sec: &[char], count: usize) -> bool {
-    let chunks: Vec<&[char]> = sec.chunks(count).collect();
-
-    // Column i holds item i of every chunk. The short last chunk has no item i,
-    // so it's skipped. That has the same effect as padding with "?" and then
-    // filtering the "?" values out.
-    (0..count).all(|i| {
-        let unique: HashSet<char> = chunks
-            .iter()
-            .filter_map(|c| c.get(i).copied())
-            .filter(|&v| v != '?')
-            .collect();
-        unique.len() <= 1
-    })
+    for (j, &c) in sec.iter().enumerate() {
+        if c == b'?' {
+            continue;
+        }
+        let slot = &mut first[j % count];
+        if *slot == b'?' {
+            *slot = c;
+        } else if *slot != c {
+            return false;
+        }
+    }
+    true
 }
 
-fn smallest_count(sec: &[char]) -> usize {
+fn smallest_count(sec: &[u8]) -> usize {
     (1..=sec.len())
         .find(|&count| lines_up(sec, count))
         .unwrap_or(1)
@@ -28,15 +27,17 @@ pub fn part_one(input: &str) -> Option<usize> {
     let lines = input.lines();
     let res = lines
         .map(|line| {
-            let chars: Vec<char> = line.chars().collect();
-            smallest_count(&chars)
+            let chars = line.as_bytes();
+            smallest_count(chars)
         })
         .sum();
     Some(res)
 }
 
-pub fn part_two(input: &str) -> Option<u64> {
-    None
+pub fn part_two(input: &str) -> Option<usize> {
+    let code = input.replace("\n", "");
+    let res = smallest_count(code.as_bytes());
+    Some(res)
 }
 
 #[cfg(test)]
@@ -51,7 +52,9 @@ mod tests {
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        let result = part_two(&advent_of_code::template::read_file_part(
+            "examples", DAY, 2,
+        ));
+        assert_eq!(result, Some(16));
     }
 }
