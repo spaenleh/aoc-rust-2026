@@ -57,4 +57,11 @@ mod tests {
         ));
         assert_eq!(result, Some(16));
     }
+    #[test]
+    fn test_part_marine() {
+        let result = part_one(&advent_of_code::template::read_file_part(
+            "examples", DAY, 3,
+        ));
+        assert_eq!(result, Some(16));
+    }
 }
